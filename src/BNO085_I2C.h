@@ -47,6 +47,13 @@
 // While reading a multi-chunk transfer: max wait for INT to re-assert.
 #define BNO085_CHUNK_INT_TIMEOUT_US (10000)
 
+// Without INT: pause before each follow-up chunk of a multi-chunk transfer,
+// giving the hub time to prepare it (it signals that with INT otherwise).
+// Back-to-back reads (seen at 160 MHz) get a different cargo instead.
+#ifndef BNO085_CHUNK_GAP_US
+#define BNO085_CHUNK_GAP_US         (200)
+#endif
+
 class BNO085_I2C : public BNO085Bus, protected TwoWireDevice
 {
     public:
