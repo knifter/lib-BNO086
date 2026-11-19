@@ -195,11 +195,7 @@ int BNO085_I2C::read(uint8_t* buf, unsigned len, uint32_t* t_us)
     uint16_t done = SHTP_HDR_LEN;
     while(done < total)
     {
-        if(_intPin == BNO085_NO_PIN)
-        {
-            delayMicroseconds(BNO085_CHUNK_GAP_US);
-        }
-        else if(!_waitInt(BNO085_CHUNK_INT_TIMEOUT_US))
+        if(!_waitInt(BNO085_CHUNK_INT_TIMEOUT_US))
         {
             _stats.aborted++;
             return 0;
