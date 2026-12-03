@@ -132,19 +132,6 @@ bool BNO085_I2C::_waitInt(const uint32_t timeout_us)
     return true;
 };
 
-bool BNO085_I2C::_readChunk(uint8_t* buf, const uint8_t num)
-{
-    // One I2C read transaction, ended with a STOP
-    uint8_t got = _wire.requestFrom(_i2caddr, num);
-    for(uint8_t i = 0; i < got; i++)
-    {
-        uint8_t b = _wire.read();
-        if(i < num)
-            buf[i] = b;
-    };
-    return got == num;
-};
-
 int BNO085_I2C::read(uint8_t* buf, unsigned len, uint32_t* t_us)
 {
     _more = false;
@@ -162,7 +149,7 @@ int BNO085_I2C::read(uint8_t* buf, unsigned len, uint32_t* t_us)
 
     // 1. Peek the header to learn the transfer length
     uint8_t hdr[SHTP_HDR_LEN];
-    if(!_readChunk(hdr, SHTP_HDR_LEN))
+    if(!TwoWireDevice::read(hdr, SHTP_HDR_LEN))     // one transaction + STOP
     {
         _stats.readErrors++;
         return SH2_ERR_IO;
@@ -204,7 +191,7 @@ int BNO085_I2C::read(uint8_t* buf, unsigned len, uint32_t* t_us)
         uint16_t n = remaining + SHTP_HDR_LEN;
         if(n > _chunk)
             n = _chunk;
-        if(!_readChunk(_buf, (uint8_t)n))
+        if(!TwoWireDevice::read(_buf, (uint8_t)n))
         {
             _stats.readErrors++;
             return SH2_ERR_IO;

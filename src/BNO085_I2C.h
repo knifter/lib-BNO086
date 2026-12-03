@@ -68,7 +68,6 @@ class BNO085_I2C : public BNO085Bus, protected TwoWireDevice
         bool hardwareReset() override;
 
     private:
-        bool _readChunk(uint8_t* buf, const uint8_t num);
         bool _waitInt(const uint32_t timeout_us);
         static void _isr();
 
