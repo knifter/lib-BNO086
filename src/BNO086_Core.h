@@ -1,5 +1,5 @@
-#ifndef __BNO086CORE_H
-#define __BNO086CORE_H
+#ifndef __BNO086_CORE_H
+#define __BNO086_CORE_H
 
 // BNO086 (BNO08x) core on top of the CEVA SH-2 driver (vendored in src/sh2).
 //
@@ -28,7 +28,7 @@
 
 #include <Arduino.h>
 
-#include "BNO086Bus.h"
+#include "BNO086_Link.h"
 
 extern "C"
 {
@@ -48,10 +48,10 @@ extern "C"
 struct BNO086_Hal
 {
     sh2_Hal_t hal;
-    BNO086Bus* bus;
+    BNO086_Link* bus;
 };
 
-class BNO086Core
+class BNO086_Core
 {
     public:
         // Sensor (report) ids, values are SH-2 report ids
@@ -152,8 +152,8 @@ class BNO086Core
 
         typedef void (*ReportHandler)(const SensorReport& report, void* ctx);
 
-        BNO086Core(BNO086Bus& bus);
-        virtual ~BNO086Core();
+        BNO086_Core(BNO086_Link& bus);
+        virtual ~BNO086_Core();
 
         // Probe, reset and open the hub, read the product ids. Blocking (~0.3 s).
         // Calling it again re-opens the hub and re-applies the configuration.
@@ -263,7 +263,7 @@ class BNO086Core
         static void _onAsync(void* cookie, sh2_AsyncEvent_t* event);
         static void _onSensor(void* cookie, sh2_SensorEvent_t* event);
 
-        BNO086Bus& _bus;
+        BNO086_Link& _bus;
         BNO086_Hal _hal;
         bool _open = false;
         bool _asleep = false;
@@ -292,10 +292,10 @@ class BNO086Core
         static const uint8_t SENSOR_IDS[];
         Track _tracks[NUM_SENSORS];
 
-        static BNO086Core* s_active;
+        static BNO086_Core* s_active;
 
-        BNO086Core(const BNO086Core&) = delete;
-        BNO086Core& operator=(const BNO086Core&) = delete;
+        BNO086_Core(const BNO086_Core&) = delete;
+        BNO086_Core& operator=(const BNO086_Core&) = delete;
 };
 
-#endif // __BNO086CORE_H
+#endif // __BNO086_CORE_H

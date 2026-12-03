@@ -1,5 +1,5 @@
-#ifndef __BNO086_I2C_H
-#define __BNO086_I2C_H
+#ifndef __BNO086_I2CLINK_H
+#define __BNO086_I2CLINK_H
 
 // I2C transport for the BNO086 (SHTP over I2C).
 //
@@ -18,7 +18,7 @@
 #include <Wire.h>
 #include <TwoWireDevice.h>
 
-#include "BNO086Bus.h"
+#include "BNO086_Link.h"
 
 #define BNO086_I2C_ADDRESS          (0x4B)  // SA0 high (SparkFun default)
 #define BNO086_I2C_ADDRESS_ALT      (0x4A)  // SA0 low (Adafruit default)
@@ -46,19 +46,19 @@
 
 // While reading a multi-chunk transfer: max wait for INT to re-assert.
 #define BNO086_CHUNK_INT_TIMEOUT_US (10000)
-class BNO086_I2C : public BNO086Bus, protected TwoWireDevice
+class BNO086_I2CLink : public BNO086_Link, protected TwoWireDevice
 {
     public:
-        BNO086_I2C(TwoWire& wire, const uint8_t addr = BNO086_I2C_ADDRESS,
+        BNO086_I2CLink(TwoWire& wire, const uint8_t addr = BNO086_I2C_ADDRESS,
                    const int8_t intPin = BNO086_NO_PIN, const int8_t rstPin = BNO086_NO_PIN);
-        ~BNO086_I2C() {};
+        ~BNO086_I2CLink() {};
 
         uint32_t max_clock() const override { return BNO086_I2C_MAX_CLOCK; };
 
         // Bytes per read transaction, 5..BNO086_I2C_CHUNK_MAX. Returns false if out of range.
         bool setChunkSize(const uint8_t bytes);
 
-        // BNO086Bus
+        // BNO086_Link
         bool probe() override;
         bool open() override;
         void close() override;
@@ -82,4 +82,4 @@ class BNO086_I2C : public BNO086Bus, protected TwoWireDevice
         static volatile bool s_intFlag;
 };
 
-#endif // __BNO086_I2C_H
+#endif // __BNO086_I2CLINK_H

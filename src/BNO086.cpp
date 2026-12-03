@@ -3,13 +3,13 @@
 #include <string.h>
 #include <math.h>
 
-BNO086::BNO086(BNO086Bus& bus) : BNO086Core(bus)
+BNO086::BNO086(BNO086_Link& bus) : BNO086_Core(bus)
 {
     memset(_values, 0, sizeof(_values));
 };
 
 // ---------------------------------------------------------------------------
-// Report processing (called by BNO086Core for every report)
+// Report processing (called by BNO086_Core for every report)
 // ---------------------------------------------------------------------------
 void BNO086::processReport(const SensorReport& report, const uint8_t index)
 {

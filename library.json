@@ -22,7 +22,7 @@
       "version": "https://github.com/knifter/lib-TwoWireDevice"
     }
   ],
-  "headers": ["BNO086.h", "BNO086Core.h", "BNO086_I2C.h"],
+  "headers": ["BNO086.h", "BNO086_Core.h", "BNO086_I2CLink.h"],
   "examples": ["examples/*/platformio.ini", "examples/*/src/*.cpp"],
   "build": {
     "srcDir": "src"

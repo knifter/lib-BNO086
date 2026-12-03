@@ -1,28 +1,32 @@
 #ifndef __BNO086_H
 #define __BNO086_H
 
-// BNO086 (BNO08x) driver: BNO086Core plus the latest values for simple getters.
+// BNO086 (BNO08x) driver: BNO086_Core plus the latest values for simple getters.
 //
-// BNO086Core configures and supervises the hub and hands every report to
+// BNO086_Core configures and supervises the hub and hands every report to
 // processReport(). This class stores the latest report of each sensor there
 // and interprets it on demand (quaternion -> Euler once per report), so the
 // getters (heading(), pitch(), gyro(), ...) read the latest value of their
 // own sensor. Values of different sensors never mix.
 //
 // For every report as it arrives (high-rate analysis) use onReport(); it is
-// called after the values here are updated. Use BNO086Core directly to skip
+// called after the values here are updated. Use BNO086_Core directly to skip
 // the value storage (~2 KB).
+//
+// BNO086_I2C (below) is BNO086 with its own BNO086_I2CLink built in: the class
+// to use in an application.
 
-#include "BNO086Core.h"
+#include "BNO086_Core.h"
+#include "BNO086_I2CLink.h"
 
-class BNO086 : public BNO086Core
+class BNO086 : public BNO086_Core
 {
     public:
-        BNO086(BNO086Bus& bus);
+        BNO086(BNO086_Link& bus);
 
-        // The static conversions of BNO086Core stay visible next to the getters
-        using BNO086Core::euler;
-        using BNO086Core::heading;
+        // The static conversions of BNO086_Core stay visible next to the getters
+        using BNO086_Core::euler;
+        using BNO086_Core::heading;
 
         // ---- Simple getters --------------------------------------------------
         // Each returns the latest value of one sensor. The sensor must be
@@ -67,6 +71,32 @@ class BNO086 : public BNO086Core
         Euler _euler(const Sensor sensor) const;
 
         Value _values[NUM_SENSORS];
+};
+
+// BNO086 over I2C in one object:
+//
+//   BNO086_I2C imu(Wire, BNO086_I2C_ADDRESS, INT_PIN, RST_PIN);
+//
+// For other combinations (BNO086_Core without the getters, a shared or custom
+// link) construct a BNO086_I2CLink and a BNO086 / BNO086_Core separately.
+class BNO086_I2C : public BNO086
+{
+    public:
+        // Same arguments as BNO086_I2CLink. The base class only stores a
+        // reference to _link here; the link is first used in begin().
+        BNO086_I2C(TwoWire& wire, const uint8_t addr = BNO086_I2C_ADDRESS,
+                   const int8_t intPin = BNO086_NO_PIN, const int8_t rstPin = BNO086_NO_PIN)
+            : BNO086(_link), _link(wire, addr, intPin, rstPin)
+        {
+        };
+
+        // Built-in link: statistics and chunk size only. The link itself stays
+        // private: its open()/read()/write() belong to the core.
+        const BNO086_Link::Stats& linkStats() const { return _link.stats(); };
+        bool setChunkSize(const uint8_t bytes) { return _link.setChunkSize(bytes); };
+
+    private:
+        BNO086_I2CLink _link;
 };
 
 #endif // __BNO086_H

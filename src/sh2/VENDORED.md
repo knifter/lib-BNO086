@@ -18,7 +18,7 @@ One patch, marked `[lib-BNO086 patch]`:
   `SH2_DEFAULT_OP_TIMEOUT_US` (default 1 s) and return `SH2_ERR_TIMEOUT`.
   Define it as `0` (build flag) to restore upstream behaviour.
 
-The upstream headers have no `extern "C"` guards; `BNO086Core.h` wraps the includes.
+The upstream headers have no `extern "C"` guards; `BNO086_Core.h` wraps the includes.
 
 Compile-time limits live in `sh2_hal.h` (`SH2_HAL_MAX_TRANSFER_IN` = 1024,
 `SH2_HAL_MAX_TRANSFER_OUT` = 128). The driver keeps a single global instance

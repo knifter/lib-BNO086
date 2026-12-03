@@ -1,5 +1,5 @@
-#ifndef __BNO086BUS_H
-#define __BNO086BUS_H
+#ifndef __BNO086_LINK_H
+#define __BNO086_LINK_H
 
 // Transport interface for the BNO086 driver.
 //
@@ -14,10 +14,10 @@
 
 #include <Arduino.h>
 
-class BNO086Bus
+class BNO086_Link
 {
     public:
-        virtual ~BNO086Bus() {};
+        virtual ~BNO086_Link() {};
 
         // Is the device there at all (e.g. I2C address ACK)? Does not reset it.
         virtual bool probe() = 0;
@@ -65,4 +65,4 @@ class BNO086Bus
         Stats _stats;
 };
 
-#endif // __BNO086BUS_H
+#endif // __BNO086_LINK_H

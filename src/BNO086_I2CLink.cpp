@@ -1,4 +1,4 @@
-#include "BNO086_I2C.h"
+#include "BNO086_I2CLink.h"
 
 #include <string.h>
 
@@ -13,21 +13,21 @@ extern "C"
 
 #define SHTP_HDR_LEN    (4)
 
-volatile uint32_t BNO086_I2C::s_intTime = 0;
-volatile bool BNO086_I2C::s_intFlag = false;
+volatile uint32_t BNO086_I2CLink::s_intTime = 0;
+volatile bool BNO086_I2CLink::s_intFlag = false;
 
-void IRAM_ATTR BNO086_I2C::_isr()
+void IRAM_ATTR BNO086_I2CLink::_isr()
 {
     s_intTime = micros();
     s_intFlag = true;
 };
 
-BNO086_I2C::BNO086_I2C(TwoWire& wire, const uint8_t addr, const int8_t intPin, const int8_t rstPin)
+BNO086_I2CLink::BNO086_I2CLink(TwoWire& wire, const uint8_t addr, const int8_t intPin, const int8_t rstPin)
     : TwoWireDevice(wire, addr), _intPin(intPin), _rstPin(rstPin)
 {
 };
 
-bool BNO086_I2C::setChunkSize(const uint8_t bytes)
+bool BNO086_I2CLink::setChunkSize(const uint8_t bytes)
 {
     if(bytes <= SHTP_HDR_LEN || bytes > BNO086_I2C_CHUNK_MAX)
         return false;
@@ -35,7 +35,7 @@ bool BNO086_I2C::setChunkSize(const uint8_t bytes)
     return true;
 };
 
-bool BNO086_I2C::probe()
+bool BNO086_I2CLink::probe()
 {
     // begin() checks the bus was started and clamps the clock to max_clock()
     if(!TwoWireDevice::begin())
@@ -43,7 +43,7 @@ bool BNO086_I2C::probe()
     return ping();
 };
 
-bool BNO086_I2C::open()
+bool BNO086_I2CLink::open()
 {
     if(!TwoWireDevice::begin())
         return false;
@@ -95,13 +95,13 @@ bool BNO086_I2C::open()
     return true;
 };
 
-void BNO086_I2C::close()
+void BNO086_I2CLink::close()
 {
     if(_intPin != BNO086_NO_PIN)
         detachInterrupt(digitalPinToInterrupt(_intPin));
 };
 
-bool BNO086_I2C::hardwareReset()
+bool BNO086_I2CLink::hardwareReset()
 {
     if(_rstPin == BNO086_NO_PIN)
         return false;
@@ -112,14 +112,14 @@ bool BNO086_I2C::hardwareReset()
     return true;
 };
 
-bool BNO086_I2C::dataReady()
+bool BNO086_I2CLink::dataReady()
 {
     if(_intPin == BNO086_NO_PIN)
         return _more;
     return digitalRead(_intPin) == LOW;
 };
 
-bool BNO086_I2C::_waitInt(const uint32_t timeout_us)
+bool BNO086_I2CLink::_waitInt(const uint32_t timeout_us)
 {
     if(_intPin == BNO086_NO_PIN)
         return true;
@@ -132,7 +132,7 @@ bool BNO086_I2C::_waitInt(const uint32_t timeout_us)
     return true;
 };
 
-int BNO086_I2C::read(uint8_t* buf, unsigned len, uint32_t* t_us)
+int BNO086_I2CLink::read(uint8_t* buf, unsigned len, uint32_t* t_us)
 {
     _more = false;
 
@@ -218,7 +218,7 @@ int BNO086_I2C::read(uint8_t* buf, unsigned len, uint32_t* t_us)
     return total;
 };
 
-int BNO086_I2C::write(const uint8_t* buf, unsigned len)
+int BNO086_I2CLink::write(const uint8_t* buf, unsigned len)
 {
     if(len > BNO086_I2C_WRITE_MAX)
     {

@@ -9,15 +9,13 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <BNO086.h>
-#include <BNO086_I2C.h>
 
 #define SDA_PIN     4
 #define SCL_PIN     3
 #define INT_PIN     BNO086_NO_PIN   // H_INTN, strongly recommended
 #define RST_PIN     BNO086_NO_PIN   // NRST, optional
 
-BNO086_I2C bus(Wire, BNO086_I2C_ADDRESS, INT_PIN, RST_PIN);
-BNO086 imu(bus);
+BNO086_I2C imu(Wire, BNO086_I2C_ADDRESS, INT_PIN, RST_PIN);
 
 void setup()
 {

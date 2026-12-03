@@ -1,4 +1,4 @@
-#include "BNO086Core.h"
+#include "BNO086_Core.h"
 
 #include <string.h>
 #include <math.h>
@@ -8,11 +8,11 @@ extern "C"
 #include "sh2/euler.h"
 }
 
-BNO086Core* BNO086Core::s_active = nullptr;
+BNO086_Core* BNO086_Core::s_active = nullptr;
 
 // Sensors the library tracks (bookkeeping, and values in BNO086). The index
 // in this table is the sensor index used by derived classes.
-const uint8_t BNO086Core::SENSOR_IDS[BNO086Core::NUM_SENSORS] =
+const uint8_t BNO086_Core::SENSOR_IDS[BNO086_Core::NUM_SENSORS] =
 {
     RAW_ACCELEROMETER, ACCELEROMETER, LINEAR_ACCELERATION, GRAVITY,
     RAW_GYROSCOPE, GYROSCOPE, GYROSCOPE_UNCALIBRATED,
@@ -31,7 +31,7 @@ static bool reportsOnChange(const uint8_t id)
 // ---------------------------------------------------------------------------
 // HAL trampolines (C callbacks from the sh2 driver into the bus)
 // ---------------------------------------------------------------------------
-static BNO086Bus* halBus(sh2_Hal_t* self)
+static BNO086_Link* halBus(sh2_Hal_t* self)
 {
     return reinterpret_cast<BNO086_Hal*>(self)->bus;
 };
@@ -64,7 +64,7 @@ static uint32_t hal_getTimeUs(sh2_Hal_t* self)
 // ---------------------------------------------------------------------------
 // Construction
 // ---------------------------------------------------------------------------
-BNO086Core::BNO086Core(BNO086Bus& bus) : _bus(bus)
+BNO086_Core::BNO086_Core(BNO086_Link& bus) : _bus(bus)
 {
     memset(&_hal, 0, sizeof(_hal));
     _hal.hal.open = hal_open;
@@ -81,12 +81,12 @@ BNO086Core::BNO086Core(BNO086Bus& bus) : _bus(bus)
         _tracks[n].id = SENSOR_IDS[n];
 };
 
-BNO086Core::~BNO086Core()
+BNO086_Core::~BNO086_Core()
 {
     end();
 };
 
-int8_t BNO086Core::sensorIndex(const uint8_t id)
+int8_t BNO086_Core::sensorIndex(const uint8_t id)
 {
     for(uint8_t n = 0; n < NUM_SENSORS; n++)
     {
@@ -99,7 +99,7 @@ int8_t BNO086Core::sensorIndex(const uint8_t id)
 // ---------------------------------------------------------------------------
 // Open / close
 // ---------------------------------------------------------------------------
-bool BNO086Core::begin()
+bool BNO086_Core::begin()
 {
     if(s_active != nullptr && s_active != this)
     {
@@ -154,7 +154,7 @@ bool BNO086Core::begin()
     return true;
 };
 
-void BNO086Core::end()
+void BNO086_Core::end()
 {
     if(!_open)
         return;
@@ -167,7 +167,7 @@ void BNO086Core::end()
 // ---------------------------------------------------------------------------
 // Service
 // ---------------------------------------------------------------------------
-uint16_t BNO086Core::service()
+uint16_t BNO086_Core::service()
 {
     if(!_open)
         return 0;
@@ -206,7 +206,7 @@ uint16_t BNO086Core::service()
     return _rxCount;
 };
 
-void BNO086Core::onReport(ReportHandler handler, void* ctx)
+void BNO086_Core::onReport(ReportHandler handler, void* ctx)
 {
     _handler = handler;
     _handlerCtx = ctx;
@@ -215,9 +215,9 @@ void BNO086Core::onReport(ReportHandler handler, void* ctx)
 // ---------------------------------------------------------------------------
 // Callbacks from the sh2 driver
 // ---------------------------------------------------------------------------
-void BNO086Core::_onAsync(void* cookie, sh2_AsyncEvent_t* event)
+void BNO086_Core::_onAsync(void* cookie, sh2_AsyncEvent_t* event)
 {
-    BNO086Core* self = static_cast<BNO086Core*>(cookie);
+    BNO086_Core* self = static_cast<BNO086_Core*>(cookie);
     switch(event->eventId)
     {
         case SH2_RESET:
@@ -241,9 +241,9 @@ void BNO086Core::_onAsync(void* cookie, sh2_AsyncEvent_t* event)
     };
 };
 
-void BNO086Core::_onSensor(void* cookie, sh2_SensorEvent_t* event)
+void BNO086_Core::_onSensor(void* cookie, sh2_SensorEvent_t* event)
 {
-    BNO086Core* self = static_cast<BNO086Core*>(cookie);
+    BNO086_Core* self = static_cast<BNO086_Core*>(cookie);
     SensorReport report;
     if(sh2_decodeSensorEvent(&report, event) != SH2_OK)
     {
@@ -288,25 +288,25 @@ void BNO086Core::_onSensor(void* cookie, sh2_SensorEvent_t* event)
 // ---------------------------------------------------------------------------
 // Configuration
 // ---------------------------------------------------------------------------
-bool BNO086Core::_check(const int rc)
+bool BNO086_Core::_check(const int rc)
 {
     _lastError = rc;
     return rc == SH2_OK;
 };
 
-BNO086Core::Track* BNO086Core::_track(const uint8_t id)
+BNO086_Core::Track* BNO086_Core::_track(const uint8_t id)
 {
     int8_t index = sensorIndex(id);
     return (index >= 0) ? &_tracks[index] : nullptr;
 };
 
-const BNO086Core::Track* BNO086Core::_track(const uint8_t id) const
+const BNO086_Core::Track* BNO086_Core::_track(const uint8_t id) const
 {
     int8_t index = sensorIndex(id);
     return (index >= 0) ? &_tracks[index] : nullptr;
 };
 
-bool BNO086Core::_configure(const Track& track)
+bool BNO086_Core::_configure(const Track& track)
 {
     sh2_SensorConfig_t config;
     memset(&config, 0, sizeof(config));
@@ -324,7 +324,7 @@ bool BNO086Core::_configure(const Track& track)
     return true;
 };
 
-bool BNO086Core::_reapply()
+bool BNO086_Core::_reapply()
 {
     bool ok = true;
     if(_calSet)
@@ -347,7 +347,7 @@ bool BNO086Core::_reapply()
     return ok;
 };
 
-bool BNO086Core::enable(const Sensor sensor, const uint32_t interval_us, const uint32_t batch_us, const uint32_t sensorSpecific)
+bool BNO086_Core::enable(const Sensor sensor, const uint32_t interval_us, const uint32_t batch_us, const uint32_t sensorSpecific)
 {
     Track* track = _track(sensor);
     if(!track || interval_us == 0)
@@ -366,7 +366,7 @@ bool BNO086Core::enable(const Sensor sensor, const uint32_t interval_us, const u
     return _configure(*track);
 };
 
-bool BNO086Core::disable(const Sensor sensor)
+bool BNO086_Core::disable(const Sensor sensor)
 {
     Track* track = _track(sensor);
     if(!track)
@@ -382,7 +382,7 @@ bool BNO086Core::disable(const Sensor sensor)
     return _configure(*track);
 };
 
-bool BNO086Core::flush(const Sensor sensor)
+bool BNO086_Core::flush(const Sensor sensor)
 {
     return _check(sh2_flush(sensor));
 };
@@ -390,7 +390,7 @@ bool BNO086Core::flush(const Sensor sensor)
 // ---------------------------------------------------------------------------
 // Bookkeeping
 // ---------------------------------------------------------------------------
-uint32_t BNO086Core::age(const Sensor sensor) const
+uint32_t BNO086_Core::age(const Sensor sensor) const
 {
     const Track* track = _track(sensor);
     if(!track || track->count == 0)
@@ -398,7 +398,7 @@ uint32_t BNO086Core::age(const Sensor sensor) const
     return millis() - track->rx_ms;
 };
 
-BNO086Core::SensorStats BNO086Core::sensorStats(const Sensor sensor) const
+BNO086_Core::SensorStats BNO086_Core::sensorStats(const Sensor sensor) const
 {
     SensorStats s = {0, 0, 0, 0, UINT32_MAX};
     const Track* track = _track(sensor);
@@ -415,7 +415,7 @@ BNO086Core::SensorStats BNO086Core::sensorStats(const Sensor sensor) const
 // ---------------------------------------------------------------------------
 // Conversions
 // ---------------------------------------------------------------------------
-bool BNO086Core::vectorOf(const SensorReport& e, Vector& v)
+bool BNO086_Core::vectorOf(const SensorReport& e, Vector& v)
 {
     switch(e.sensorId)
     {
@@ -457,7 +457,7 @@ bool BNO086Core::vectorOf(const SensorReport& e, Vector& v)
     };
 };
 
-bool BNO086Core::quaternionOf(const SensorReport& e, Quaternion& q)
+bool BNO086_Core::quaternionOf(const SensorReport& e, Quaternion& q)
 {
     switch(e.sensorId)
     {
@@ -484,7 +484,7 @@ bool BNO086Core::quaternionOf(const SensorReport& e, Quaternion& q)
     };
 };
 
-BNO086Core::Euler BNO086Core::euler(const Quaternion& q)
+BNO086_Core::Euler BNO086_Core::euler(const Quaternion& q)
 {
     // CEVA's decomposition (sh2/euler.c): yaw clockwise from north of the
     // device +Y axis, pitch about X (+Y up), roll about Y (+Z towards +X).
@@ -495,7 +495,7 @@ BNO086Core::Euler BNO086Core::euler(const Quaternion& q)
     return e;
 };
 
-float BNO086Core::heading(const Quaternion& q)
+float BNO086_Core::heading(const Quaternion& q)
 {
     float yaw = q_to_yaw(q.w, q.x, q.y, q.z);
     if(yaw < 0.0f)
@@ -506,7 +506,7 @@ float BNO086Core::heading(const Quaternion& q)
 // ---------------------------------------------------------------------------
 // Calibration
 // ---------------------------------------------------------------------------
-bool BNO086Core::setCalibration(const uint8_t sensors)
+bool BNO086_Core::setCalibration(const uint8_t sensors)
 {
     _calSet = true;
     _calMask = sensors;
@@ -515,17 +515,17 @@ bool BNO086Core::setCalibration(const uint8_t sensors)
     return _check(sh2_setCalConfig(sensors));
 };
 
-bool BNO086Core::getCalibration(uint8_t& sensors)
+bool BNO086_Core::getCalibration(uint8_t& sensors)
 {
     return _check(sh2_getCalConfig(&sensors));
 };
 
-bool BNO086Core::saveCalibration()
+bool BNO086_Core::saveCalibration()
 {
     return _check(sh2_saveDcdNow());
 };
 
-bool BNO086Core::setCalibrationAutoSave(const bool enabled)
+bool BNO086_Core::setCalibrationAutoSave(const bool enabled)
 {
     _autoSaveSet = true;
     _autoSave = enabled;
@@ -534,7 +534,7 @@ bool BNO086Core::setCalibrationAutoSave(const bool enabled)
     return _check(sh2_setDcdAutoSave(enabled));
 };
 
-bool BNO086Core::clearCalibration()
+bool BNO086_Core::clearCalibration()
 {
     // The hub resets; service() re-applies the configuration afterwards
     return _check(sh2_clearDcdAndReset());
@@ -543,22 +543,22 @@ bool BNO086Core::clearCalibration()
 // ---------------------------------------------------------------------------
 // Tare / orientation
 // ---------------------------------------------------------------------------
-bool BNO086Core::tare(const uint8_t axes, const TareBasis basis)
+bool BNO086_Core::tare(const uint8_t axes, const TareBasis basis)
 {
     return _check(sh2_setTareNow(axes, (sh2_TareBasis_t)basis));
 };
 
-bool BNO086Core::persistTare()
+bool BNO086_Core::persistTare()
 {
     return _check(sh2_persistTare());
 };
 
-bool BNO086Core::clearTare()
+bool BNO086_Core::clearTare()
 {
     return _check(sh2_clearTare());
 };
 
-bool BNO086Core::setOrientation(const Quaternion& q)
+bool BNO086_Core::setOrientation(const Quaternion& q)
 {
     _orientSet = true;
     _orient = q;
@@ -568,7 +568,7 @@ bool BNO086Core::setOrientation(const Quaternion& q)
     return _check(sh2_setReorientation(&sq));
 };
 
-bool BNO086Core::clearOrientation()
+bool BNO086_Core::clearOrientation()
 {
     _orientSet = false;
     _orient = {1.0f, 0.0f, 0.0f, 0.0f};
@@ -581,12 +581,12 @@ bool BNO086Core::clearOrientation()
 // ---------------------------------------------------------------------------
 // Hub control / watchdog
 // ---------------------------------------------------------------------------
-bool BNO086Core::reset()
+bool BNO086_Core::reset()
 {
     return _check(sh2_devReset());
 };
 
-bool BNO086Core::sleep()
+bool BNO086_Core::sleep()
 {
     if(!_check(sh2_devSleep()))
         return false;
@@ -594,7 +594,7 @@ bool BNO086Core::sleep()
     return true;
 };
 
-bool BNO086Core::wake()
+bool BNO086_Core::wake()
 {
     if(!_check(sh2_devOn()))
         return false;
@@ -603,13 +603,13 @@ bool BNO086Core::wake()
     return true;
 };
 
-void BNO086Core::setWatchdog(const uint32_t timeout_ms)
+void BNO086_Core::setWatchdog(const uint32_t timeout_ms)
 {
     _watchdog_ms = timeout_ms;
     _lastRecovery_ms = millis();
 };
 
-void BNO086Core::_watchdog()
+void BNO086_Core::_watchdog()
 {
     if(_watchdog_ms == 0 || _asleep || _reapplyPending)
         return;
@@ -640,7 +640,7 @@ void BNO086Core::_watchdog()
 // ---------------------------------------------------------------------------
 // Info
 // ---------------------------------------------------------------------------
-bool BNO086Core::metadata(const Sensor sensor, Metadata& meta)
+bool BNO086_Core::metadata(const Sensor sensor, Metadata& meta)
 {
     return _check(sh2_getMetadata(sensor, &meta));
 };

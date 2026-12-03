@@ -34,10 +34,8 @@ What it adds over the plain CEVA driver / the SparkFun library:
 ```cpp
 #include <Wire.h>
 #include <BNO086.h>
-#include <BNO086_I2C.h>
 
-BNO086_I2C bus(Wire, BNO086_I2C_ADDRESS, INT_PIN, RST_PIN);   // pins optional
-BNO086 imu(bus);
+BNO086_I2C imu(Wire, BNO086_I2C_ADDRESS, INT_PIN, RST_PIN);   // pins optional
 
 void setup()
 {
@@ -69,12 +67,16 @@ void loop()
 ### Layers
 
 ```
-BNO086Core   talks to the hub: configuration, service(), reset recovery,
-             watchdog, per-sensor statistics; hands every report on to
-   ├─ BNO086::processReport()   stores the latest report per sensor -> getters
-   └─ onReport() handler        every report, for your own processing
+BNO086_I2C   the class to use: BNO086 with a built-in BNO086_I2CLink
+ └─ BNO086   latest report per sensor -> getters
+     └─ BNO086_Core  talks to the hub (through a BNO086_Link): configuration,
+                     service(), reset recovery, watchdog, per-sensor statistics;
+                     hands every report to processReport() and then onReport()
 ```
 
+- **`BNO086_I2C`**: one object, same constructor arguments as the I2C link.
+  `linkStats()` and `setChunkSize()` reach the built-in `BNO086_I2CLink`; the
+  link itself stays private (its open/read/write belong to the core).
 - **Simple getters** (`BNO086`): `heading()`, `yaw()`, `pitch()`, `roll()`,
   `quaternion()`, `headingAccuracy()`, `accel()`, `linearAccel()`, `gravity()`,
   `gyro()`, `mag()`, `vector(sensor)`, `accuracy(sensor)`. Each returns the
@@ -89,9 +91,10 @@ BNO086Core   talks to the hub: configuration, service(), reset recovery,
   (`report.timestamp`, host time base). Copy the data into your own buffer
   there; do not call methods that talk to the hub from the handler.
   `read()` / `latest()` give the full latest report of one sensor.
-- **`BNO086Core` alone** (`#include <BNO086Core.h>`) skips the value storage
-  (~2 KB). A class derived from it can override `processReport()` for its own
-  processing (e.g. wave analysis) with the same supervision.
+- **`BNO086_Core` alone** (`#include <BNO086_Core.h>` plus a separate
+  `BNO086_I2CLink`) skips the value storage (~2 KB). A class derived from it
+  can override `processReport()` for its own processing (e.g. wave analysis)
+  with the same supervision.
 
 ### Blocking
 
@@ -152,7 +155,7 @@ example's `platformio.ini` / `main.cpp`.
   sh2 files (e.g. SparkFun_BNO08x_Arduino_Library): duplicate symbols.
 - RAM: ~2.5 KB in the CEVA driver (SHTP buffers sized in `src/sh2/sh2_hal.h`)
   plus ~2 KB for the sensor slots.
-- `BNO086_I2C::stats().fragmentMismatch` counts continuation headers whose
+- `imu.linkStats().fragmentMismatch` counts continuation headers whose
   length did not match the SHTP spec; it should stay 0. Please report if not.
 
 ## License
