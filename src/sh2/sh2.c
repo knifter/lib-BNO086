@@ -626,7 +626,7 @@ static void sensorhubControlHdlr(void *cookie, uint8_t *payload, uint16_t len, u
 }
 
 
-// [lib-BNO085 patch] Upstream ops without a timeout wait forever when the hub
+// [lib-BNO086 patch] Upstream ops without a timeout wait forever when the hub
 // stops answering. Bound them. Define as 0 to restore upstream behaviour.
 #ifndef SH2_DEFAULT_OP_TIMEOUT_US
 #define SH2_DEFAULT_OP_TIMEOUT_US (1000000)
@@ -636,7 +636,7 @@ static int opProcess(sh2_t *pSh2, const sh2_Op_t *pOp)
 {
     int status = SH2_OK;
     uint32_t start_us = 0;
-    // [lib-BNO085 patch]
+    // [lib-BNO086 patch]
     uint32_t timeout_us = (pOp->timeout_us != 0) ? pOp->timeout_us : SH2_DEFAULT_OP_TIMEOUT_US;
 
     start_us = pSh2->pHal->getTimeUs(pSh2->pHal);

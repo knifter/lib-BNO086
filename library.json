@@ -1,11 +1,11 @@
 {
-  "name": "lib-BNO085",
+  "name": "lib-BNO086",
   "version": "2.0.0",
-  "description": "BNO085 / BNO08x 9-DOF IMU driver built on CEVA's SH-2 sensor hub driver (vendored): every report delivered, reset recovery, watchdog, calibration control. I2C transport on lib-TwoWireDevice.",
+  "description": "BNO086 / BNO08x 9-DOF IMU driver built on CEVA's SH-2 sensor hub driver (vendored): every report delivered, reset recovery, watchdog, calibration control. I2C transport on lib-TwoWireDevice.",
   "keywords": ["bno085", "bno086", "bno080", "bno08x", "imu", "9dof", "sh2", "shtp", "rotation-vector", "magnetometer", "compass", "i2c", "esp32", "arduino"],
   "repository": {
     "type": "git",
-    "url": "https://github.com/knifter/lib-BNO085"
+    "url": "https://github.com/knifter/lib-BNO086"
   },
   "authors": {
     "name": "Tijs van Roon",
@@ -13,7 +13,7 @@
     "maintainer": true
   },
   "license": "MIT AND Apache-2.0",
-  "homepage": "https://github.com/knifter/lib-BNO085",
+  "homepage": "https://github.com/knifter/lib-BNO086",
   "frameworks": "arduino",
   "platforms": "*",
   "dependencies": [
@@ -22,7 +22,7 @@
       "version": "https://github.com/knifter/lib-TwoWireDevice"
     }
   ],
-  "headers": ["BNO085.h", "BNO085Core.h", "BNO085_I2C.h"],
+  "headers": ["BNO086.h", "BNO086Core.h", "BNO086_I2C.h"],
   "examples": ["examples/*/platformio.ini", "examples/*/src/*.cpp"],
   "build": {
     "srcDir": "src"

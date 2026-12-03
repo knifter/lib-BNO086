@@ -1,6 +1,6 @@
-# lib-BNO085
+# lib-BNO086
 
-Arduino driver for the CEVA **BNO085** (BNO08x family) 9-DOF IMU, built as a
+Arduino driver for the CEVA **BNO086** (BNO08x family) 9-DOF IMU, built as a
 thin C++ layer on top of **CEVA's own SH-2 sensor hub driver** (vendored in
 [src/sh2](src/sh2/VENDORED.md), Apache-2.0). The protocol work (SHTP framing,
 fragment reassembly, report decoding, commands) is the vendor's code; this
@@ -23,21 +23,21 @@ What it adds over the plain CEVA driver / the SparkFun library:
 
 ## Wiring
 
-| BNO085 | Host | |
+| BNO086 | Host | |
 |---|---|---|
 | SDA/SCL | I2C, ≤ 400 kHz | address 0x4B (SA0 high) or 0x4A |
-| H_INTN | GPIO, optional | **strongly recommended**: without it every poll is a bus transaction and the BNO085 stretches the clock until it has data |
+| H_INTN | GPIO | **required**: the BNO086 does not support I2C polling (datasheet rev 1.12); polled without data it returns empty packets |
 | NRST | GPIO, optional | hardware reset; otherwise the SHTP soft reset is used |
 
 ## Usage
 
 ```cpp
 #include <Wire.h>
-#include <BNO085.h>
-#include <BNO085_I2C.h>
+#include <BNO086.h>
+#include <BNO086_I2C.h>
 
-BNO085_I2C bus(Wire, BNO085_I2C_ADDRESS, INT_PIN, RST_PIN);   // pins optional
-BNO085 imu(bus);
+BNO086_I2C bus(Wire, BNO086_I2C_ADDRESS, INT_PIN, RST_PIN);   // pins optional
+BNO086 imu(bus);
 
 void setup()
 {
@@ -48,20 +48,20 @@ void setup()
     {
         // imu.lastError()
     };
-    imu.enable(BNO085::ROTATION_VECTOR, 100000);    // interval in us (10 Hz)
-    imu.enable(BNO085::GYROSCOPE, 100000);
+    imu.enable(BNO086::ROTATION_VECTOR, 100000);    // interval in us (10 Hz)
+    imu.enable(BNO086::GYROSCOPE, 100000);
     imu.setWatchdog(1000);
 };
 
 void loop()
 {
     imu.service();                      // non-blocking; call often
-    if(imu.updated(BNO085::ROTATION_VECTOR))        // new report since last check
+    if(imu.updated(BNO086::ROTATION_VECTOR))        // new report since last check
     {
         float heading = imu.heading();              // rad, 0..2pi
         float pitch = imu.pitch();                  // rad
         float roll = imu.roll();                    // rad
-        BNO085::Vector w = imu.gyro();              // rad/s
+        BNO086::Vector w = imu.gyro();              // rad/s
     };
 };
 ```
@@ -69,13 +69,13 @@ void loop()
 ### Layers
 
 ```
-BNO085Core   talks to the hub: configuration, service(), reset recovery,
+BNO086Core   talks to the hub: configuration, service(), reset recovery,
              watchdog, per-sensor statistics; hands every report on to
-   ├─ BNO085::processReport()   stores the latest report per sensor -> getters
+   ├─ BNO086::processReport()   stores the latest report per sensor -> getters
    └─ onReport() handler        every report, for your own processing
 ```
 
-- **Simple getters** (`BNO085`): `heading()`, `yaw()`, `pitch()`, `roll()`,
+- **Simple getters** (`BNO086`): `heading()`, `yaw()`, `pitch()`, `roll()`,
   `quaternion()`, `headingAccuracy()`, `accel()`, `linearAccel()`, `gravity()`,
   `gyro()`, `mag()`, `vector(sensor)`, `accuracy(sensor)`. Each returns the
   latest value of its own sensor, so values of different sensors never mix;
@@ -89,7 +89,7 @@ BNO085Core   talks to the hub: configuration, service(), reset recovery,
   (`report.timestamp`, host time base). Copy the data into your own buffer
   there; do not call methods that talk to the hub from the handler.
   `read()` / `latest()` give the full latest report of one sensor.
-- **`BNO085Core` alone** (`#include <BNO085Core.h>`) skips the value storage
+- **`BNO086Core` alone** (`#include <BNO086Core.h>`) skips the value storage
   (~2 KB). A class derived from it can override `processReport()` for its own
   processing (e.g. wave analysis) with the same supervision.
 
@@ -147,12 +147,12 @@ example's `platformio.ini` / `main.cpp`.
 
 ## Notes
 
-- One BNO085 per program: the CEVA driver keeps global state.
+- One BNO086 per program: the CEVA driver keeps global state.
 - Do not link this together with another library that also contains the CEVA
   sh2 files (e.g. SparkFun_BNO08x_Arduino_Library): duplicate symbols.
 - RAM: ~2.5 KB in the CEVA driver (SHTP buffers sized in `src/sh2/sh2_hal.h`)
   plus ~2 KB for the sensor slots.
-- `BNO085_I2C::stats().fragmentMismatch` counts continuation headers whose
+- `BNO086_I2C::stats().fragmentMismatch` counts continuation headers whose
   length did not match the SHTP spec; it should stay 0. Please report if not.
 
 ## License

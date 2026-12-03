@@ -1,7 +1,7 @@
-#ifndef __BNO085BUS_H
-#define __BNO085BUS_H
+#ifndef __BNO086BUS_H
+#define __BNO086BUS_H
 
-// Transport interface for the BNO085 driver.
+// Transport interface for the BNO086 driver.
 //
 // A bus moves whole SHTP transfers (4-byte header + cargo) between the host and
 // the hub. The SHTP reassembly and everything above it lives in the CEVA sh2
@@ -14,16 +14,16 @@
 
 #include <Arduino.h>
 
-class BNO085Bus
+class BNO086Bus
 {
     public:
-        virtual ~BNO085Bus() {};
+        virtual ~BNO086Bus() {};
 
         // Is the device there at all (e.g. I2C address ACK)? Does not reset it.
         virtual bool probe() = 0;
 
         // Set up pins/peripheral, reset the hub and wait (bounded) until it
-        // signals it is up. Called from BNO085::begin() via sh2_open().
+        // signals it is up. Called from BNO086::begin() via sh2_open().
         virtual bool open() = 0;
 
         // Release pins/peripheral.
@@ -65,4 +65,4 @@ class BNO085Bus
         Stats _stats;
 };
 
-#endif // __BNO085BUS_H
+#endif // __BNO086BUS_H

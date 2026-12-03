@@ -1,10 +1,10 @@
-#ifndef __BNO085CORE_H
-#define __BNO085CORE_H
+#ifndef __BNO086CORE_H
+#define __BNO086CORE_H
 
-// BNO085 (BNO08x) core on top of the CEVA SH-2 driver (vendored in src/sh2).
+// BNO086 (BNO08x) core on top of the CEVA SH-2 driver (vendored in src/sh2).
 //
 // The core talks to the hub and keeps it healthy; it does not store or
-// interpret report values (that is BNO085, the class most users want):
+// interpret report values (that is BNO086, the class most users want):
 //
 //  - Configuration: sensors, calibration, tare, orientation, hub control.
 //  - Service: reads every report of every packet and hands each one to
@@ -19,7 +19,7 @@
 //    the hub answers (milliseconds; begin ~0.3 s). Call them from setup().
 //    service() itself does not wait for data.
 //
-// One BNO085 per program: the CEVA driver keeps global state.
+// One BNO086 per program: the CEVA driver keeps global state.
 //
 // Frames (Android/ENU convention, see README): with the device +Y axis
 // pointing at the bow and +Z up, euler() gives yaw = compass heading
@@ -28,7 +28,7 @@
 
 #include <Arduino.h>
 
-#include "BNO085Bus.h"
+#include "BNO086Bus.h"
 
 extern "C"
 {
@@ -38,20 +38,20 @@ extern "C"
 }
 
 // Max reads per service() call while the hub keeps INT asserted
-#define BNO085_SERVICE_MAX_READS    (8)
+#define BNO086_SERVICE_MAX_READS    (8)
 
 // Retry interval when re-applying the configuration after a reset failed
-#define BNO085_REAPPLY_RETRY_MS     (100)
+#define BNO086_REAPPLY_RETRY_MS     (100)
 
 // sh2 HAL with a back-pointer to the bus. sh2_Hal_t must be the first member:
 // the C callbacks receive &hal and cast it back to this struct.
-struct BNO085_Hal
+struct BNO086_Hal
 {
     sh2_Hal_t hal;
-    BNO085Bus* bus;
+    BNO086Bus* bus;
 };
 
-class BNO085Core
+class BNO086Core
 {
     public:
         // Sensor (report) ids, values are SH-2 report ids
@@ -152,8 +152,8 @@ class BNO085Core
 
         typedef void (*ReportHandler)(const SensorReport& report, void* ctx);
 
-        BNO085Core(BNO085Bus& bus);
-        virtual ~BNO085Core();
+        BNO086Core(BNO086Bus& bus);
+        virtual ~BNO086Core();
 
         // Probe, reset and open the hub, read the product ids. Blocking (~0.3 s).
         // Calling it again re-opens the hub and re-applies the configuration.
@@ -167,7 +167,7 @@ class BNO085Core
 
         // Called for every report, from within service() (or from within a
         // blocking configuration call), after the library has processed it
-        // (statistics, watchdog, and in BNO085 the values for the getters).
+        // (statistics, watchdog, and in BNO086 the values for the getters).
         // Must not call methods that talk to the hub. Keep it short: copy the
         // report into your own buffer.
         void onReport(ReportHandler handler, void* ctx = nullptr);
@@ -263,8 +263,8 @@ class BNO085Core
         static void _onAsync(void* cookie, sh2_AsyncEvent_t* event);
         static void _onSensor(void* cookie, sh2_SensorEvent_t* event);
 
-        BNO085Bus& _bus;
-        BNO085_Hal _hal;
+        BNO086Bus& _bus;
+        BNO086_Hal _hal;
         bool _open = false;
         bool _asleep = false;
         volatile bool _resetPending = false;
@@ -292,10 +292,10 @@ class BNO085Core
         static const uint8_t SENSOR_IDS[];
         Track _tracks[NUM_SENSORS];
 
-        static BNO085Core* s_active;
+        static BNO086Core* s_active;
 
-        BNO085Core(const BNO085Core&) = delete;
-        BNO085Core& operator=(const BNO085Core&) = delete;
+        BNO086Core(const BNO086Core&) = delete;
+        BNO086Core& operator=(const BNO086Core&) = delete;
 };
 
-#endif // __BNO085CORE_H
+#endif // __BNO086CORE_H

@@ -1,4 +1,4 @@
-#include "BNO085_I2C.h"
+#include "BNO086_I2C.h"
 
 #include <string.h>
 
@@ -13,29 +13,29 @@ extern "C"
 
 #define SHTP_HDR_LEN    (4)
 
-volatile uint32_t BNO085_I2C::s_intTime = 0;
-volatile bool BNO085_I2C::s_intFlag = false;
+volatile uint32_t BNO086_I2C::s_intTime = 0;
+volatile bool BNO086_I2C::s_intFlag = false;
 
-void IRAM_ATTR BNO085_I2C::_isr()
+void IRAM_ATTR BNO086_I2C::_isr()
 {
     s_intTime = micros();
     s_intFlag = true;
 };
 
-BNO085_I2C::BNO085_I2C(TwoWire& wire, const uint8_t addr, const int8_t intPin, const int8_t rstPin)
+BNO086_I2C::BNO086_I2C(TwoWire& wire, const uint8_t addr, const int8_t intPin, const int8_t rstPin)
     : TwoWireDevice(wire, addr), _intPin(intPin), _rstPin(rstPin)
 {
 };
 
-bool BNO085_I2C::setChunkSize(const uint8_t bytes)
+bool BNO086_I2C::setChunkSize(const uint8_t bytes)
 {
-    if(bytes <= SHTP_HDR_LEN || bytes > BNO085_I2C_CHUNK_MAX)
+    if(bytes <= SHTP_HDR_LEN || bytes > BNO086_I2C_CHUNK_MAX)
         return false;
     _chunk = bytes;
     return true;
 };
 
-bool BNO085_I2C::probe()
+bool BNO086_I2C::probe()
 {
     // begin() checks the bus was started and clamps the clock to max_clock()
     if(!TwoWireDevice::begin())
@@ -43,12 +43,12 @@ bool BNO085_I2C::probe()
     return ping();
 };
 
-bool BNO085_I2C::open()
+bool BNO086_I2C::open()
 {
     if(!TwoWireDevice::begin())
         return false;
 
-    if(_intPin != BNO085_NO_PIN)
+    if(_intPin != BNO086_NO_PIN)
     {
         pinMode(_intPin, INPUT_PULLUP);
         s_intFlag = false;
@@ -80,30 +80,30 @@ bool BNO085_I2C::open()
     // Let the hub drop INT from before the reset, then wait until it is up.
     // sh2_open() then reads the advertisement and waits for "reset complete".
     delay(10);
-    if(_intPin != BNO085_NO_PIN)
+    if(_intPin != BNO086_NO_PIN)
     {
         uint32_t start = millis();
-        while(digitalRead(_intPin) == HIGH && (millis() - start) < BNO085_BOOT_TIMEOUT_MS)
+        while(digitalRead(_intPin) == HIGH && (millis() - start) < BNO086_BOOT_TIMEOUT_MS)
             delay(1);
     }
     else
     {
-        delay(BNO085_BOOT_DELAY_MS);
+        delay(BNO086_BOOT_DELAY_MS);
     };
 
     _stats = Stats();
     return true;
 };
 
-void BNO085_I2C::close()
+void BNO086_I2C::close()
 {
-    if(_intPin != BNO085_NO_PIN)
+    if(_intPin != BNO086_NO_PIN)
         detachInterrupt(digitalPinToInterrupt(_intPin));
 };
 
-bool BNO085_I2C::hardwareReset()
+bool BNO086_I2C::hardwareReset()
 {
-    if(_rstPin == BNO085_NO_PIN)
+    if(_rstPin == BNO086_NO_PIN)
         return false;
     pinMode(_rstPin, OUTPUT);
     digitalWrite(_rstPin, LOW);
@@ -112,16 +112,16 @@ bool BNO085_I2C::hardwareReset()
     return true;
 };
 
-bool BNO085_I2C::dataReady()
+bool BNO086_I2C::dataReady()
 {
-    if(_intPin == BNO085_NO_PIN)
+    if(_intPin == BNO086_NO_PIN)
         return _more;
     return digitalRead(_intPin) == LOW;
 };
 
-bool BNO085_I2C::_waitInt(const uint32_t timeout_us)
+bool BNO086_I2C::_waitInt(const uint32_t timeout_us)
 {
-    if(_intPin == BNO085_NO_PIN)
+    if(_intPin == BNO086_NO_PIN)
         return true;
     uint32_t start = micros();
     while(digitalRead(_intPin) == HIGH)
@@ -132,16 +132,16 @@ bool BNO085_I2C::_waitInt(const uint32_t timeout_us)
     return true;
 };
 
-int BNO085_I2C::read(uint8_t* buf, unsigned len, uint32_t* t_us)
+int BNO086_I2C::read(uint8_t* buf, unsigned len, uint32_t* t_us)
 {
     _more = false;
 
     // Nothing pending: never touch the bus (and never block)
-    if(_intPin != BNO085_NO_PIN && digitalRead(_intPin) == HIGH)
+    if(_intPin != BNO086_NO_PIN && digitalRead(_intPin) == HIGH)
         return 0;
 
     uint32_t t = micros();
-    if(_intPin != BNO085_NO_PIN && s_intFlag)
+    if(_intPin != BNO086_NO_PIN && s_intFlag)
     {
         t = s_intTime;
         s_intFlag = false;
@@ -182,7 +182,7 @@ int BNO085_I2C::read(uint8_t* buf, unsigned len, uint32_t* t_us)
     uint16_t done = SHTP_HDR_LEN;
     while(done < total)
     {
-        if(!_waitInt(BNO085_CHUNK_INT_TIMEOUT_US))
+        if(!_waitInt(BNO086_CHUNK_INT_TIMEOUT_US))
         {
             _stats.aborted++;
             return 0;
@@ -218,9 +218,9 @@ int BNO085_I2C::read(uint8_t* buf, unsigned len, uint32_t* t_us)
     return total;
 };
 
-int BNO085_I2C::write(const uint8_t* buf, unsigned len)
+int BNO086_I2C::write(const uint8_t* buf, unsigned len)
 {
-    if(len > BNO085_I2C_WRITE_MAX)
+    if(len > BNO086_I2C_WRITE_MAX)
     {
         _stats.writeErrors++;
         return SH2_ERR_BAD_PARAM;

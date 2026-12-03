@@ -1,28 +1,28 @@
-#ifndef __BNO085_H
-#define __BNO085_H
+#ifndef __BNO086_H
+#define __BNO086_H
 
-// BNO085 (BNO08x) driver: BNO085Core plus the latest values for simple getters.
+// BNO086 (BNO08x) driver: BNO086Core plus the latest values for simple getters.
 //
-// BNO085Core configures and supervises the hub and hands every report to
+// BNO086Core configures and supervises the hub and hands every report to
 // processReport(). This class stores the latest report of each sensor there
 // and interprets it on demand (quaternion -> Euler once per report), so the
 // getters (heading(), pitch(), gyro(), ...) read the latest value of their
 // own sensor. Values of different sensors never mix.
 //
 // For every report as it arrives (high-rate analysis) use onReport(); it is
-// called after the values here are updated. Use BNO085Core directly to skip
+// called after the values here are updated. Use BNO086Core directly to skip
 // the value storage (~2 KB).
 
-#include "BNO085Core.h"
+#include "BNO086Core.h"
 
-class BNO085 : public BNO085Core
+class BNO086 : public BNO086Core
 {
     public:
-        BNO085(BNO085Bus& bus);
+        BNO086(BNO086Bus& bus);
 
-        // The static conversions of BNO085Core stay visible next to the getters
-        using BNO085Core::euler;
-        using BNO085Core::heading;
+        // The static conversions of BNO086Core stay visible next to the getters
+        using BNO086Core::euler;
+        using BNO086Core::heading;
 
         // ---- Simple getters --------------------------------------------------
         // Each returns the latest value of one sensor. The sensor must be
@@ -69,4 +69,4 @@ class BNO085 : public BNO085Core
         Value _values[NUM_SENSORS];
 };
 
-#endif // __BNO085_H
+#endif // __BNO086_H
