@@ -1,0 +1,15 @@
+[project]
+name = "imu-viewer"
+version = "0.1.0"
+description = "BNO085 raw-vs-fusion debug and calibration viewer"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "pyserial",
+    "PyQt6",
+    "pyqtgraph",
+    "PyOpenGL",
+]
+
+[tool.uv]
+package = false
