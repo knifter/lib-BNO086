@@ -54,6 +54,9 @@ static void info()
 void setup()
 {
     Serial.begin(115200);
+    // Give the USB host up to 3 s to (re)open the port, or the first lines are lost
+    for(uint32_t t0 = millis(); !Serial && (millis() - t0) < 3000; )
+        delay(10);
     Wire.begin(SDA_PIN, SCL_PIN);
     Wire.setClock(400000);
 
