@@ -46,6 +46,15 @@
 
 // While reading a multi-chunk transfer: max wait for INT to re-assert.
 #define BNO086_CHUNK_INT_TIMEOUT_US (10000)
+
+// Without INT: pause before each follow-up chunk of a multi-chunk transfer,
+// giving the hub time to prepare it (it signals that with INT otherwise).
+// Back-to-back reads (seen at 160 MHz) get a different cargo instead.
+// Only the BNO085 can work without an INT pin, officially..
+#ifndef BNO086_CHUNK_GAP_US
+    #define BNO086_CHUNK_GAP_US         (200)
+#endif
+
 class BNO086_I2CLink : public BNO086_Link, protected TwoWireDevice
 {
     public:

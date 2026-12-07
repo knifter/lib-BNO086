@@ -182,6 +182,10 @@ int BNO086_I2CLink::read(uint8_t* buf, unsigned len, uint32_t* t_us)
     uint16_t done = SHTP_HDR_LEN;
     while(done < total)
     {
+        if(_intPin == BNO086_NO_PIN)    // This only works for BNO085 "officially", 086 NEEDS an INT pin, officially
+        {
+            delayMicroseconds(BNO086_CHUNK_GAP_US);
+        };
         if(!_waitInt(BNO086_CHUNK_INT_TIMEOUT_US))
         {
             _stats.aborted++;
