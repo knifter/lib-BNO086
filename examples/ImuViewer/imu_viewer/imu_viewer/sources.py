@@ -49,7 +49,7 @@ class SerialSource(Source):
         self._ser = None
 
     def write(self, data: bytes) -> bool:
-        """Send bytes to the device (e.g. a single-key ImuStream command)."""
+        """Send bytes to the device (e.g. a single-key ImuViewer command)."""
         ser = self._ser
         if ser is None:
             return False

@@ -1,4 +1,4 @@
-// Debug stream for tools/imu_viewer (protocol: docs/imu-stream-protocol.md).
+// Debug stream for imu_viewer/ (protocol: imu-stream-protocol.md).
 //
 // One line per SH-2 report:   @<TAG>,<t_us>,<acc>,<v1>,<v2>,...
 // Lines not starting with '@' are free text and show up in the viewer console.

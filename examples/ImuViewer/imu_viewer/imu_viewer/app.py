@@ -233,7 +233,7 @@ class MainWindow(QtWidgets.QMainWindow):
         dock.setWidget(scroll)
         self.addDockWidget(QtCore.Qt.DockWidgetArea.RightDockWidgetArea, dock)
 
-    # Single-key commands understood by examples/ImuStream
+    # Single-key commands understood by examples/ImuViewer
     HUB_COMMANDS = [
         ("a", "Calibrate all", "Enable dynamic calibration for accel + gyro + mag", False),
         ("s", "Save DCD", "Save the current calibration (DCD) to hub flash now", False),
@@ -244,7 +244,7 @@ class MainWindow(QtWidgets.QMainWindow):
     ]
 
     def _build_cmd_box(self):
-        box = QtWidgets.QGroupBox("Hub commands (ImuStream)")
+        box = QtWidgets.QGroupBox("Hub commands (ImuViewer)")
         g = QtWidgets.QGridLayout(box)
         for n, (key, label, tip, confirm) in enumerate(self.HUB_COMMANDS):
             b = QtWidgets.QPushButton(label)

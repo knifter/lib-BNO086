@@ -1,7 +1,7 @@
 # IMU debug stream protocol
 
 Line format the BNO086 debug firmware prints over USB serial, and that
-[tools/imu_viewer](../tools/imu_viewer/) reads. One line per SH-2 report.
+[imu_viewer](imu_viewer/) reads. One line per SH-2 report.
 Plain ASCII, `.` as the decimal separator, `\n` terminated (`\r\n` is accepted).
 
 ```

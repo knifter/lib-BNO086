@@ -26,7 +26,7 @@ What it adds over the plain CEVA driver / the SparkFun library:
 | BNO086 | Host | |
 |---|---|---|
 | SDA/SCL | I2C, ≤ 400 kHz | address 0x4B (SA0 high) or 0x4A |
-| H_INTN | GPIO | **required**: the BNO086 does not support I2C polling (datasheet rev 1.12); polled without data it returns empty packets |
+| H_INTN | GPIO | **strongly recommended**: the BNO086 does not officially support I2C polling (datasheet rev 1.12); polled without data it returns empty packets. Without INT the library polls on every `service()`, waits a fixed `BNO086_CHUNK_GAP_US` (200 µs) before each follow-up chunk of a transfer, and timestamps are read times instead of INT edges |
 | NRST | GPIO, optional | hardware reset; otherwise the SHTP soft reset is used |
 
 ## Usage
@@ -94,7 +94,7 @@ BNO086_I2C   the class to use: BNO086 with a built-in BNO086_I2CLink
 - **`BNO086_Core` alone** (`#include <BNO086_Core.h>` plus a separate
   `BNO086_I2CLink`) skips the value storage (~2 KB). A class derived from it
   can override `processReport()` for its own processing (e.g. wave analysis)
-  with the same supervision.
+  with the same supervision. See the `RawVectors` example.
 
 ### Blocking
 
@@ -138,15 +138,16 @@ setting after every reset, so call `setCalibration()` once in `setup()`.
 | Example | |
 |---|---|
 | [Heading](examples/Heading/src/main.cpp) | **simple getters**: heading / pitch / roll, gyro, accel, mag; frame check |
-| [RawVectors](examples/RawVectors/src/main.cpp) | **reports**: CSV stream of raw + calibrated accel/gyro/mag and the rotation vector |
+| [RawVectors](examples/RawVectors/src/main.cpp) | **`BNO086_Core` alone**: explicit `BNO086_I2CLink` + `onReport()`, no getters / value storage; CSV stream of raw + calibrated accel/gyro/mag and the rotation vector |
 | [Calibrate](examples/Calibrate/src/main.cpp) | getters + calibration commands: serial-driven calibrate / save / lock workflow |
-| [HighRate](examples/HighRate/src/main.cpp) | **reports**: 100 Hz into a ring buffer via `onReport()`, missed-report statistics |
-| [ImuStream](examples/ImuStream/src/main.cpp) | **reports**: `@TAG,...` line stream for the imu_viewer tool ([docs/imu-stream-protocol.md](docs/imu-stream-protocol.md)), with calibration keys |
+| [HighRate](examples/HighRate/src/main.cpp) | **reports**: 100 Hz into a ring buffer via `onReport()`, missed-report statistics; warns at compile time when built without `INT_PIN` |
+| [ImuViewer](examples/ImuViewer/src/main.cpp) | **reports**: `@TAG,...` line stream for the bundled [imu_viewer](examples/ImuViewer/imu_viewer/README.md) tool ([protocol](examples/ImuViewer/imu-stream-protocol.md)), with calibration keys |
 
 Each example is a PlatformIO project (ESP32-C3, USB-CDC) that links this library
 via `symlink://../..`: `cd examples/Heading && pio run -t upload`. They use
 `Serial.printf` (ESP32 and similar cores); adjust board and pins in the
-example's `platformio.ini` / `main.cpp`.
+example's `platformio.ini` / `main.cpp`. All examples default to
+`INT_PIN = BNO086_NO_PIN`; set it if (and you should) connected.
 
 ## Notes
 

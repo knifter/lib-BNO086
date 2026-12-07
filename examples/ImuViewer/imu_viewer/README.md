@@ -2,13 +2,13 @@
 
 A desk debug tool that shows the BNO085's raw sensor data next to its fusion
 output, mainly for debugging the magnetometer calibration. It reads the line
-protocol in [docs/imu-stream-protocol.md](../../docs/imu-stream-protocol.md)
+protocol in [imu-stream-protocol.md](../imu-stream-protocol.md)
 from a serial port, from a built-in simulator, or from a recording.
 
 ## Run
 
 ```bash
-cd tools/imu_viewer
+cd examples/ImuViewer/imu_viewer
 uv sync                       # once: creates .venv here
 uv run python -m imu_viewer
 ```

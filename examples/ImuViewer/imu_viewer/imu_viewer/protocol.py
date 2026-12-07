@@ -1,4 +1,4 @@
-"""Parser for the IMU debug stream (see docs/imu-stream-protocol.md)."""
+"""Parser for the IMU debug stream (see ../imu-stream-protocol.md)."""
 
 from __future__ import annotations
 
